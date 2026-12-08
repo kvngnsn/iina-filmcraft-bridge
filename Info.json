@@ -7,6 +7,7 @@
     "name": "Kavin Ganesan",
     "url": "https://github.com/kvngnsn"
   },
+  "ghVersion": 1,
   "ghRepo": "kvngnsn/iina-filmcraft-bridge",
   "entry": "main.js",
   "sidebarTab": {
