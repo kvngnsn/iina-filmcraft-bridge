@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: transparent;
+    --card: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f2f2f7;
+    --muted: rgba(235, 235, 245, 0.6);
+    --accent: #0a84ff;
+    --accent-hover: #2d96ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    font-size: 12px;
+    color: var(--text);
+    background: var(--bg);
+    user-select: none;
+  }
+  .file {
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .row:last-child { margin-bottom: 0; }
+  .pill {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .pill small {
+    display: block;
+    font-size: 9px;
+    color: var(--muted);
+  }
+  .pill strong {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+  }
+  button {
+    flex: 1;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  button:hover { background: rgba(255, 255, 255, 0.16); }
+  button:active { transform: translateY(0.5px); }
+  button.primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+    font-weight: 600;
+    width: 100%;
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button.good {
+    background: rgba(48, 209, 88, 0.18);
+    border-color: rgba(48, 209, 88, 0.4);
+    color: #7bf09b;
+  }
+  .status {
+    font-size: 11px;
+    color: var(--muted);
+    min-height: 16px;
+    margin-top: 6px;
+    word-break: break-word;
+  }
+  .hint {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  #last-bar { display: none; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="file" id="filename">No video loaded</div>
+
+  <div class="section">
+    <div class="label">Full Timeline Editor</div>
+    <button class="primary" id="editor-btn" onclick="send('open-editor')">Open in FilmCraft (⌘E)</button>
+    <div class="hint">Pauses playback and hands this exact clip to your editor.</div>
+  </div>
+
+  <div class="section">
+    <div class="label">Quick Trim (In-Player)</div>
+    <div class="row">
+      <div class="pill" onclick="send('jump-in')" title="Click to seek to In">
+        <small>IN (^I)</small>
+        <strong id="in-val">--:--.--</strong>
+      </div>
+      <div class="pill" onclick="send('jump-out')" title="Click to seek to Out">
+        <small>OUT (^O)</small>
+        <strong id="out-val">--:--.--</strong>
+      </div>
+    </div>
+    <div class="row">
+      <button onclick="send('set-in')">Set In</button>
+      <button onclick="send('set-out')">Set Out</button>
+      <button onclick="send('clear')">Clear</button>
+    </div>
+    <div class="row">
+      <button class="good" onclick="send('trim-lossless')">Lossless Trim</button>
+      <button onclick="send('trim-exact')">Exact HW Trim</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Quick Actions (FFmpeg)</div>
+    <div class="row">
+      <button onclick="send('split')">Split Here</button>
+    </div>
+    <div class="row">
+      <button onclick="send('mute')">Mute Video</button>
+      <button onclick="send('extract-audio')">Extract Audio</button>
+    </div>
+  </div>
+
+  <div class="status" id="status">Ready</div>
+  <div class="row" id="last-bar">
+    <button onclick="send('reveal-last')">Reveal Export</button>
+    <button onclick="send('open-last')">Play Export</button>
+  </div>
+
+<script>
+  function send(name, data) {
+    iina.postMessage(name, data || {});
+  }
+  iina.onMessage("state", (s) => {
+    document.getElementById("filename").textContent = s.file || "No video loaded";
+    if (s.editorName) {
+      document.getElementById("editor-btn").textContent = `Open in ${s.editorName} (⌘E)`;
+    }
+    document.getElementById("in-val").textContent = s.inStr || "--:--.--";
+    document.getElementById("out-val").textContent = s.outStr || "--:--.--";
+    if (s.statusText) {
+      document.getElementById("status").textContent = s.statusText;
+    }
+    document.getElementById("last-bar").style.display = s.lastOutput ? "flex" : "none";
+  });
+  send("ready");
+</script>
+</body>
+</html>

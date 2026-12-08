@@ -1,0 +1,22 @@
+{
+  "name": "IINA FilmCraft Bridge",
+  "identifier": "com.kvngnsn.iina-filmcraft-bridge",
+  "version": "1.0.0",
+  "description": "Turns IINA into a combined video viewer + lossless FFmpeg cutter + 1-keystroke handoff to FilmCraft (or Shotcut/Kdenlive/LosslessCut).",
+  "author": {
+    "name": "Kavin Ganesan",
+    "url": "https://github.com/kvngnsn"
+  },
+  "ghRepo": "kvngnsn/iina-filmcraft-bridge",
+  "entry": "main.js",
+  "sidebarTab": {
+    "name": "Edit"
+  },
+  "preferenceDefaults": {
+    "editorApp": "/Applications/FilmCraft.app"
+  },
+  "permissions": [
+    "file-system",
+    "show-osd"
+  ]
+}
